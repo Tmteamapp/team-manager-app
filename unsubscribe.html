@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>เลิกรับอีเมล - TM จัดการทีมงาน</title><link rel="icon" href="favicon.png"><style>body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;background:#F3F6FA;color:#1F2A3D;line-height:1.7}
+header{background:#1A3F86;color:#fff;padding:28px 20px;text-align:center}
+header img{width:72px;height:72px;border-radius:50%;background:#fff}
+header h1{margin:10px 0 0;font-size:24px;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:20px}
+section{background:#fff;border-radius:18px;padding:18px 22px;margin:16px 0;box-shadow:0 6px 20px rgba(26,63,134,.08)}
+h2{color:#1A3F86;font-size:19px;margin:0 0 6px}
+a{color:#2F6FD6}
+.btn{display:inline-block;background:#2F6FD6;color:#fff;padding:10px 20px;border-radius:24px;text-decoration:none;margin:4px}
+footer{text-align:center;color:#6B7A90;font-size:13px;padding:20px}
+.en{color:#55657d;font-size:14px}
+ul{margin:6px 0;padding-left:22px}
+table{border-collapse:collapse;width:100%;font-size:15px}td{border-top:1px solid #E3E8F0;padding:6px 4px;vertical-align:top}</style></head>
+<body><header><img src="icons/Icon-192.png" alt="TM"><h1>เลิกรับอีเมล</h1><div>Unsubscribe · TM จัดการทีมงาน</div></header>
+<main><section style="text-align:center">
+<p id="msg">กดปุ่มด้านล่างเพื่อเลิกรับอีเมลสรุปและแจ้งเตือนของบริษัทนี้ที่ส่งถึง <b id="who"></b></p>
+<p class="en" id="msgEn">Press the button to stop summary and alert emails from this company to <b id="whoEn"></b>.</p>
+<button class="btn" id="go" style="border:0;font-size:16px;cursor:pointer">เลิกรับอีเมล / Unsubscribe</button>
+</section>
+<section><p>ถ้าเปลี่ยนใจ เปิดแอปแล้วกด "รับทางอีเมลของฉัน" ในหน้าตั้งค่าแจ้งเตือน หรือขอให้ Admin ของบริษัทเพิ่มอีเมลอีกครั้ง</p>
+<p class="en">Changed your mind? In the app, turn on "Email me" in the notification settings, or ask your company Admin to add your email again.</p></section>
+</main><footer><a href="privacy.html">นโยบายความเป็นส่วนตัว / Privacy</a></footer>
+<script>
+(function () {
+  var FN = "https://nuhkuzahfgfdvovoryzh.supabase.co/functions/v1/reports";
+  var q = new URLSearchParams(location.search);
+  var c = q.get("c") || "", e = q.get("e") || "", t = q.get("t") || "";
+  var msg = document.getElementById("msg"), en = document.getElementById("msgEn"), go = document.getElementById("go");
+  document.getElementById("who").textContent = e;
+  document.getElementById("whoEn").textContent = e;
+  function done(th, eng) { msg.textContent = th; en.textContent = eng; go.style.display = "none"; }
+  if (!c || !e || !t) { done("ลิงก์ไม่ครบ ลองกดลิงก์จากอีเมลอีกครั้ง", "This link is incomplete. Open it again from the email."); return; }
+  go.onclick = function () {
+    go.disabled = true;
+    fetch(FN + "?" + new URLSearchParams({ unsub: "1", c: c, e: e, t: t }), { method: "POST" })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (j && j.ok) {
+          var co = j.company ? " จาก \u201c" + j.company + "\u201d" : "";
+          done("เลิกรับแล้ว " + e + " จะไม่ได้รับอีเมลสรุปและแจ้งเตือน" + co + " อีก",
+               "Done. " + e + " will no longer get summary and alert emails" + (j.company ? " from \u201c" + j.company + "\u201d" : "") + ".");
+        } else {
+          go.disabled = false;
+          done("ลิงก์ไม่ถูกต้อง หรือหมดอายุ ลองกดลิงก์จากอีเมลล่าสุด", "This link is not valid. Try the link in the latest email.");
+        }
+      })
+      .catch(function () { go.disabled = false; msg.textContent = "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"; en.textContent = "Could not connect. Please try again."; });
+  };
+})();
+</script></body></html>
